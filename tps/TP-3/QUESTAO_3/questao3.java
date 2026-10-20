@@ -274,7 +274,7 @@ public class questao3 {
     }
     public static void main(String[] args){
         LeitorCsv leitor = new LeitorCsv(); // cria um leitor de CSV
-        Veiculo[] veiculos = leitor.lerCsv("D:/PUC/AEDS II/tps/TP-3/veiculos.csv"); // lê os veículos do arquivo CSV
+        Veiculo[] veiculos = leitor.lerCsv("/tmp/veiculos.csv"); // lê os veículos do arquivo CSV
         Scanner sc = new Scanner(System.in);
         int id = sc.nextInt();
         Veiculo[] selecionados = new Veiculo[veiculos.length]; // array para armazenar os veículos selecionados pelo usuário
