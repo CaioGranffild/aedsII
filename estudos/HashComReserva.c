@@ -1,3 +1,7 @@
+// Tabela hash com reserva, rehash de uma tentativa e lista encadeada.
+// Uso: sem argumentos, reserva. Use rehash ou lista para estudar outro modelo.
+// Acrescente estudo para mostrar as estatísticas ao fim da entrada.
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,6 +19,7 @@ typedef struct {
     int modelo; // 0: reserva, 1: rehash, 2: lista
 } Tabela;
 
+// Soma os códigos dos caracteres e calcula a posição principal, de 0 a 10.
 int hash(char *pais) {
     int soma = 0;
     for (int i = 0; pais[i] != '\0'; i++) {
@@ -23,10 +28,12 @@ int hash(char *pais) {
     return soma % 11;
 }
 
+// Calcula a única posição alternativa e volta ao índice 0 após o último índice.
 int reh(int pos) {
     return (pos + 1) % 11;
 }
 
+// Devolve a posição da chave, ou -1. No encadeamento, devolve o índice da lista.
 int pesquisar(Tabela *t, char *pais) {
     int pos = hash(pais);
     if (t->modelo == 2) {
@@ -47,6 +54,7 @@ int pesquisar(Tabela *t, char *pais) {
     return -1;
 }
 
+// Rejeita duplicatas e usa a reserva, a posição alternativa ou a lista em caso de colisão.
 int inserir(Tabela *t, char *pais) {
     if (pesquisar(t, pais) != -1) return 0;
     int pos = hash(pais);
@@ -74,6 +82,7 @@ int inserir(Tabela *t, char *pais) {
     return 1;
 }
 
+// Desloca os elementos após a vaga liberada e atualiza o tamanho da reserva.
 void compactarReserva(Tabela *t, int pos) {
     int ultima = 11 + t->numReserva - 1;
     for (int i = pos; i < ultima; i++) {
@@ -83,6 +92,7 @@ void compactarReserva(Tabela *t, int pos) {
     t->numReserva--;
 }
 
+// Retira a chave. Na reserva, promove uma chave com o mesmo hash se a vaga principal for liberada.
 int remover(Tabela *t, char *pais) {
     int pos = pesquisar(t, pais);
     if (pos == -1) return 0;
@@ -115,6 +125,7 @@ int remover(Tabela *t, char *pais) {
     return 1;
 }
 
+// Mostra as posições da tabela. No encadeamento, lista as chaves de cada posição.
 void mostrar(Tabela *t) {
     if (t->modelo == 2) {
         for (int i = 0; i < 11; i++) {
@@ -135,6 +146,7 @@ void mostrar(Tabela *t) {
     }
 }
 
+// Libera as células alocadas pelas listas. Os vetores fazem parte da estrutura.
 void liberar(Tabela *t) {
     for (int i = 0; i < 11; i++) {
         while (t->listas[i] != NULL) {
@@ -145,6 +157,7 @@ void liberar(Tabela *t) {
     }
 }
 
+// Conta as células da lista de uma posição. Um índice inválido retorna zero.
 int tamanhoLista(Tabela *t, int pos) {
     if (pos < 0 || pos >= 11) return 0;
     int tamanho = 0;
@@ -154,6 +167,7 @@ int tamanhoLista(Tabela *t, int pos) {
     return tamanho;
 }
 
+// Conta todas as chaves, inclusive as que estão na reserva ou em listas.
 int contar(Tabela *t) {
     int total = 0;
     if (t->modelo == 2) {
@@ -169,10 +183,12 @@ int contar(Tabela *t) {
     return total;
 }
 
+// Divide o total de chaves pelas 11 posições principais. Pode passar de 1.
 double fatorCarga(Tabela *t) {
     return (double) contar(t) / 11;
 }
 
+// Esvazia a tabela e libera seus nós, preservando o modelo escolhido.
 void limpar(Tabela *t) {
     liberar(t);
     for (int i = 0; i < 14; i++) {
@@ -181,6 +197,7 @@ void limpar(Tabela *t) {
     t->numReserva = 0;
 }
 
+// Lê comandos até o EOF. Sem argumentos usa reserva, e estudo imprime estatísticas.
 int main(int argc, char *argv[]) {
     Tabela t = {0};
     if (argc > 1 && strcmp(argv[1], "rehash") == 0) {
